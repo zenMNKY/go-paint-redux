@@ -8050,6 +8050,14 @@
     .line 80
     invoke-interface {v0, p0}, Landroid/view/SurfaceHolder;->addCallback(Landroid/view/SurfaceHolder$Callback;)V
 
+    iget-object v0, p0, Lcom/huawei/hicreate/app/brush/BrushPopupWindowManager;->mBinding:Lcom/huawei/hicreate/databinding/BrushPopupLayoutBinding;
+
+    iget-object v0, v0, Lcom/huawei/hicreate/databinding/BrushPopupLayoutBinding;->a:Lcom/huawei/hicreate/databinding/BrushPopupDetailLayoutBinding;
+
+    iget-object v0, v0, Lcom/huawei/hicreate/databinding/BrushPopupDetailLayoutBinding;->d:Lcom/huawei/hicreate/app/brush/view/BrushSurfaceView;
+
+    invoke-static {v0}, Lcom/huawei/hicreate/fix/BrushPreviewFix;->shrinkPreview(Landroid/view/View;)V
+
     .line 81
     .line 82
     .line 83
