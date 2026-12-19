@@ -3,11 +3,23 @@
 .source "SelectionPopupFix.java"
 
 
-# The selection tool popup shows: [mode selector] [reverse][feather][fill][copy]
-# [cut to layer][clear selection][reset]. On a phone in portrait the last buttons are
-# clipped, so the buttons after "fill" (copy / cut / clear / reset) are moved onto a
-# second row and the popup grows to fit. In landscape everything is merged back into a
-# single row.
+# Bottom selection popup, portrait phones (redo of the original hook,
+# whose inverted guards made split()/merge() never run):
+#
+# Root (vertical LinearLayout, layout_selection_popup):
+#   child 0: HiCreateSelector mode selector (top)
+#   child 1: horizontal button row:
+#     [0] HiCreateModeSelector  [1] reverse  [2] feather  [3] fill
+#     [4] copy  [5] cut-to-layer  [6] clear selection  [7] reset
+#
+# In portrait the row is wider than a phone screen and the buttons after
+# "fill" are clipped off-screen. split() moves indices >= 4 (copy / cut /
+# clear / reset) into a new horizontal row appended to the root, so they
+# appear on a second row below; the popup window height is wrap_content,
+# so it grows to fit. merge() (landscape) moves them back and removes
+# the second row. Other BottomOperationManagers bail out at the
+# HiCreateModeSelector check. Called from
+# BottomOperationManager.showOperationWindow() before the popup is shown.
 
 .method public constructor <init>()V
     .locals 0
@@ -68,7 +80,7 @@
 
     const/4 v1, 0x2
 
-    if-ge v0, v1, :done
+    if-lt v0, v1, :done
 
     const/4 v0, 0x1
 
@@ -86,7 +98,9 @@
 
     move-result v1
 
-    if-gtz v1, :done
+    const/4 v2, 0x5
+
+    if-lt v1, v2, :done
 
     const/4 v1, 0x0
 
@@ -105,14 +119,6 @@
     move-result-object v3
 
     if-nez v3, :done
-
-    invoke-virtual {v0}, Landroid/view/ViewGroup;->getChildCount()I
-
-    move-result v3
-
-    const/4 v4, 0x5
-
-    if-ge v3, v4, :done
 
     new-instance v3, Landroid/widget/LinearLayout;
 
@@ -178,7 +184,7 @@
 
     const/4 v3, 0x2
 
-    if-ge v2, v3, :done
+    if-lt v2, v3, :done
 
     const/4 v2, 0x1
 
@@ -197,7 +203,7 @@
 
     move-result v3
 
-    if-gtz v3, :mend
+    if-lez v3, :mend
 
     const/4 v3, 0x0
 

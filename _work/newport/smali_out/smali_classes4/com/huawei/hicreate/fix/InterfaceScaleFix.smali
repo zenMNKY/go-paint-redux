@@ -8,15 +8,16 @@
 # windows). The drawing canvas is rendered by the native engine in device pixels and
 # is therefore left untouched.
 #
-# Slider: 50%..120% in 5% steps, default 85%. While dragging, the settings dialog
-# itself is previewed live (a uniform scale of the dialog window). The value is only
-# persisted when the dialog is confirmed (OK); cancelling leaves the previous scale.
+# Slider: 50%..120% in 5% steps, default 70%. Dragging only updates the %
+# label (live visual scaling of the dialog broke SeekBar touch); the value
+# is persisted when the dialog is confirmed (OK), then the host activity is
+# recreated at the new scale. Cancelling leaves the previous scale.
 
 .field private static final PREFS:Ljava/lang/String; = "gopaint_port_prefs"
 
 .field private static final KEY:Ljava/lang/String; = "interface_scale"
 
-.field private static final DEFAULT_SCALE:F = 0.85f
+.field private static final DEFAULT_SCALE:F = 0.70f
 
 .field private static final ROW_TAG:Ljava/lang/String; = "gopaint_interface_scale_row"
 
@@ -47,7 +48,7 @@
 .method public static getScale(Landroid/content/Context;)F
     .locals 3
 
-    const v0, 0x3f59999a    # 0.85f (full 32-bit load; const/high16 needs low 16 bits zero)
+    const v0, 0x3f333333    # 0.70f default (full 32-bit load; const/high16 needs low 16 bits zero)
 
     if-eqz p0, :done
 
@@ -72,7 +73,7 @@
     return v0
 
     :catch_0
-    const v0, 0x3f59999a    # 0.85f (full 32-bit load; const/high16 needs low 16 bits zero)
+    const v0, 0x3f333333    # 0.70f default (full 32-bit load; const/high16 needs low 16 bits zero)
 
     return v0
 .end method
