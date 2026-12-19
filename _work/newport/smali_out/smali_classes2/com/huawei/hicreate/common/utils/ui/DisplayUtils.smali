@@ -144,7 +144,7 @@
 .end method
 
 .method public static c(Landroid/app/Activity;)V
-    .locals 3
+    .locals 4
 
     .line 1
     const-string v0, "DisplayUtils"
@@ -168,6 +168,10 @@
 
     .line 11
     :cond_0
+    invoke-static {p0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->getScale(Landroid/content/Context;)F
+
+    move-result v3
+
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     .line 12
@@ -243,6 +247,8 @@
     .line 46
     .line 47
     :cond_1
+    invoke-static {p0, v3}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->applyScale(Landroid/util/DisplayMetrics;F)V
+
     iget v1, p0, Landroid/util/DisplayMetrics;->density:F
 
     .line 48

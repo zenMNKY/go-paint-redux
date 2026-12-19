@@ -1848,6 +1848,12 @@
     :cond_0
     invoke-direct {p0, p1}, Lcom/huawei/hicreate/app/common/BottomOperationManager;->initView(Landroid/content/Context;)V
 
+    invoke-virtual {p0}, Lcom/huawei/hicreate/app/common/BottomOperationManager;->I()Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/huawei/hicreate/fix/SelectionPopupFix;->reflow(Landroid/view/View;)V
+
     .line 12
     .line 13
     .line 14

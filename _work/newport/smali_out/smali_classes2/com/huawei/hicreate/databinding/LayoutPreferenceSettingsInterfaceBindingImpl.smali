@@ -498,6 +498,8 @@
 
     invoke-direct {p0, p1, p2, v0}, Lcom/huawei/hicreate/databinding/LayoutPreferenceSettingsInterfaceBindingImpl;-><init>(Landroidx/databinding/DataBindingComponent;Landroid/view/View;[Ljava/lang/Object;)V
 
+    invoke-static {p2}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->addInterfaceScaleRow(Landroid/view/View;)V
+
     return-void
 .end method
 

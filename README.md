@@ -42,6 +42,13 @@ All verified on a Galaxy Tab S8+:
 - **Save to Gallery** — exports now land in `Pictures/GoPaint` via MediaStore.
 - **File pickers** — use the Android SAF document picker instead of the (missing)
   Huawei Files app.
+- **Interface scale** — an *Interface scale* slider at the top of Settings → Interface
+  scales the UI (toolbars, buttons, sliders, windows) by adjusting the interface
+  density; the native drawing canvas is left untouched. Applied when an activity is
+  (re)created.
+- **Selection tool popup on phones** — in portrait the buttons after *fill* (copy /
+  cut to layer / clear selection / reset) wrap onto a second row and the panel grows to
+  fit, instead of being clipped off-screen. Merged back to a single row in landscape.
 - **Fluid (wet) brush removed** — the flagship fluid tool renders wrong colours on
   non-Huawei GPUs (compiled SPIR-V shaders, not patchable), so it is hard-disabled on
   every device.
