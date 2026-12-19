@@ -43,10 +43,11 @@ All verified on a Galaxy Tab S8+:
 - **File pickers** — use the Android SAF document picker instead of the (missing)
   Huawei Files app.
 - **Interface scale** — an *Interface scale* slider at the top of Settings → Interface
-  scales the UI (toolbars, buttons, sliders, windows) by adjusting the interface
-  density; the native drawing canvas is left untouched. Applied live: on slider release
-  the settings dialog is dismissed and the current screen is recreated with the new
-  scale.
+  (50%–120% in 5% steps, default 85%) scales the UI (toolbars, buttons, sliders,
+  windows) by adjusting the interface density; the native drawing canvas is left
+  untouched. Dragging previews the scale live on the settings dialog itself; the value
+  is applied to the whole interface when the dialog is confirmed (OK) and discarded on
+  Cancel.
 - **Selection tool popup on phones** — in portrait the buttons after *fill* (copy /
   cut to layer / clear selection / reset) wrap onto a second row and the panel grows to
   fit, instead of being clipped off-screen. Merged back to a single row in landscape.

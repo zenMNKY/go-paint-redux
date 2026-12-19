@@ -9,14 +9,18 @@
 # instance fields
 .field private final a:Landroid/content/Context;
 
+.field private final b:Landroid/widget/TextView;
+
 
 # direct methods
-.method public constructor <init>(Landroid/content/Context;)V
+.method public constructor <init>(Landroid/content/Context;Landroid/widget/TextView;)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix$1;->a:Landroid/content/Context;
+
+    iput-object p2, p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix$1;->b:Landroid/widget/TextView;
 
     return-void
 .end method
@@ -24,21 +28,21 @@
 
 # virtual methods
 .method public onProgressChanged(Landroid/widget/SeekBar;IZ)V
-    .locals 3
+    .locals 4
 
-    int-to-float v0, p2
+    invoke-static {p2}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->progressToScale(I)F
 
-    const/high16 v1, 0x42c80000    # 100.0f
+    move-result v0
 
-    div-float/2addr v0, v1
+    iget-object v1, p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix$1;->b:Landroid/widget/TextView;
 
-    const/high16 v1, 0x3f000000    # 0.5f
+    invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->titleText(F)Ljava/lang/String;
 
-    add-float/2addr v0, v1
+    move-result-object v2
 
-    iget-object v1, p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix$1;->a:Landroid/content/Context;
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    invoke-static {v1, v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->setScale(Landroid/content/Context;F)V
+    invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->preview(F)V
 
     return-void
 .end method
@@ -50,11 +54,7 @@
 .end method
 
 .method public onStopTrackingTouch(Landroid/widget/SeekBar;)V
-    .locals 1
-
-    iget-object v0, p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix$1;->a:Landroid/content/Context;
-
-    invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->applyLive(Landroid/content/Context;)V
+    .locals 0
 
     return-void
 .end method

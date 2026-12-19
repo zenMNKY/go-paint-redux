@@ -5415,6 +5415,10 @@
     :cond_1
     invoke-direct {p0}, Lcom/huawei/hicreate/app/settings/PreferenceSettings;->t()V
 
+    iget-object p1, p0, Lcom/huawei/hicreate/app/settings/PreferenceSettings;->e:Landroid/content/Context;
+
+    invoke-static {p1}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->commit(Landroid/content/Context;)V
+
     .line 56
     .line 57
     .line 58
@@ -5460,6 +5464,8 @@
     .line 77
     .line 78
     :cond_3
+    invoke-static {}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->revert()V
+
     iget-object p0, p0, Lcom/huawei/hicreate/app/settings/PreferenceSettings;->h:Landroid/app/AlertDialog;
 
     .line 79
