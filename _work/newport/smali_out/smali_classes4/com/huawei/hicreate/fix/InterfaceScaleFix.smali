@@ -49,7 +49,7 @@
 
     const v0, 0x3f59999a    # 0.85f (full 32-bit load; const/high16 needs low 16 bits zero)
 
-    if-nez p0, :done
+    if-eqz p0, :done
 
     :try_start_0
     const-string v1, "gopaint_port_prefs"
@@ -81,7 +81,7 @@
 .method public static setScale(Landroid/content/Context;F)V
     .locals 3
 
-    if-nez p0, :done
+    if-eqz p0, :done
 
     :try_start_0
     const-string v0, "gopaint_port_prefs"
@@ -243,86 +243,17 @@
 .end method
 
 
-# Live preview (redo): scale only the dialog's decor view around its centre.
-# The window itself is never resized and no layout params are touched, so
-# the dialog cannot move, collapse or get stuck (the previous
-# Window.setLayout approach collapsed it to 0x0 on device). A preview
-# scale below the committed scale shrinks the dialog visually inside its
-# window; above it grows it (clipped by the window bounds). The real
-# scale is applied to the whole UI on OK via commit()/recreate().
+# Slider moved: remember the target scale only. Deliberately no live
+# visual scaling of the dialog: scaling the SeekBar's ancestor (decor
+# view / window) during a drag breaks its touch tracking, and resizing
+# the window collapsed it on device. The % label next to the slider
+# gives feedback while dragging; OK persists the value and recreates
+# the host activity so the whole interface re-inflates at that scale.
 .method public static preview(F)V
-    .locals 4
+    .locals 0
 
     sput p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sPreview:F
 
-    sget v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sCommitted:F
-
-    const/4 v1, 0x0
-
-    cmpl-float v2, v0, v1
-
-    if-eqz v2, :done
-
-    div-float v0, p0, v0
-
-    sget-object v1, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
-
-    if-eqz v1, :done
-
-    invoke-virtual {v1}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
-
-    move-result-object v1
-
-    if-eqz v1, :done
-
-    invoke-virtual {v1}, Landroid/view/Window;->getDecorView()Landroid/view/View;
-
-    move-result-object v2
-
-    if-eqz v2, :done
-
-    const/high16 v1, 0x3f800000
-
-    cmpl-float v1, v0, v1
-
-    if-nez v1, :apply
-
-    const/high16 v1, 0x3f800000
-
-    invoke-virtual {v2, v1}, Landroid/view/View;->setScaleX(F)V
-
-    invoke-virtual {v2, v1}, Landroid/view/View;->setScaleY(F)V
-
-    return-void
-
-    :apply
-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
-
-    move-result v1
-
-    int-to-float v1, v1
-
-    const/high16 v3, 0x40000000
-
-    div-float v1, v1, v3
-
-    invoke-virtual {v2, v1}, Landroid/view/View;->setPivotX(F)V
-
-    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
-
-    move-result v1
-
-    int-to-float v1, v1
-
-    div-float v1, v1, v3
-
-    invoke-virtual {v2, v1}, Landroid/view/View;->setPivotY(F)V
-
-    invoke-virtual {v2, v0}, Landroid/view/View;->setScaleX(F)V
-
-    invoke-virtual {v2, v0}, Landroid/view/View;->setScaleY(F)V
-
-    :done
     return-void
 .end method
 
@@ -366,38 +297,14 @@
 .end method
 
 
-# Cancel pressed: drop the preview (nothing was persisted) and un-scale
-# the dialog's decor view so a reshown dialog starts at 1.0.
+# Cancel pressed: drop the preview (nothing was persisted).
 .method public static revert()V
-    .locals 2
+    .locals 1
 
     sget v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sCommitted:F
 
     sput v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sPreview:F
 
-    sget-object v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
-
-    if-eqz v0, :done
-
-    invoke-virtual {v0}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
-
-    move-result-object v0
-
-    if-eqz v0, :done
-
-    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
-
-    move-result-object v0
-
-    if-eqz v0, :done
-
-    const/high16 v1, 0x3f800000
-
-    invoke-virtual {v0, v1}, Landroid/view/View;->setScaleX(F)V
-
-    invoke-virtual {v0, v1}, Landroid/view/View;->setScaleY(F)V
-
-    :done
     return-void
 .end method
 
@@ -406,11 +313,11 @@
     .locals 1
 
     :loop
-    if-nez p0, :null
+    if-eqz p0, :null
 
     instance-of v0, p0, Landroid/app/Activity;
 
-    if-eqz v0, :found
+    if-nez v0, :found
 
     instance-of v0, p0, Landroid/content/ContextWrapper;
 
