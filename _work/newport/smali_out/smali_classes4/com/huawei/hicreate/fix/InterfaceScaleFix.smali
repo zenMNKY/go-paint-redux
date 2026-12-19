@@ -243,18 +243,33 @@
 .end method
 
 
-# Live preview: uniformly scale the settings dialog window (content stays at its
-# natural size, is drawn scaled, and the window is resized to match).
+# Live preview (redo): scale only the dialog's decor view around its centre.
+# The window itself is never resized and no layout params are touched, so
+# the dialog cannot move, collapse or get stuck (the previous
+# Window.setLayout approach collapsed it to 0x0 on device). A preview
+# scale below the committed scale shrinks the dialog visually inside its
+# window; above it grows it (clipped by the window bounds). The real
+# scale is applied to the whole UI on OK via commit()/recreate().
 .method public static preview(F)V
-    .locals 8
+    .locals 4
 
     sput p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sPreview:F
 
-    sget-object v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
+    sget v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sCommitted:F
 
-    if-eqz v0, :done
+    const/4 v1, 0x0
 
-    invoke-virtual {v0}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
+    cmpl-float v2, v0, v1
+
+    if-eqz v2, :done
+
+    div-float v0, p0, v0
+
+    sget-object v1, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
+
+    if-eqz v1, :done
+
+    invoke-virtual {v1}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
 
     move-result-object v1
 
@@ -264,129 +279,48 @@
 
     move-result-object v2
 
-    const v3, 0x1020002
-
-    invoke-virtual {v2, v3}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v2
-
     if-eqz v2, :done
 
-    sget v3, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sCommitted:F
+    const/high16 v1, 0x3f800000
 
-    div-float v3, p0, v3
+    cmpl-float v1, v0, v1
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    if-nez v1, :apply
 
-    cmpl-float v5, v3, v4
+    const/high16 v1, 0x3f800000
 
-    if-eqz v5, :reset
+    invoke-virtual {v2, v1}, Landroid/view/View;->setScaleX(F)V
 
-    sget v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseW:I
-
-    if-nez v4, :havebase
-
-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
-
-    move-result v4
-
-    sput v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseW:I
-
-    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
-
-    move-result v4
-
-    sput v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseH:I
-
-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
-
-    move-result v4
-
-    sput v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sWinW:I
-
-    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
-
-    move-result v4
-
-    sput v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sWinH:I
-
-    invoke-virtual {v2}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
-
-    move-result-object v4
-
-    sget v5, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseW:I
-
-    iput v5, v4, Landroid/view/ViewGroup$LayoutParams;->width:I
-
-    sget v5, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseH:I
-
-    iput v5, v4, Landroid/view/ViewGroup$LayoutParams;->height:I
-
-    invoke-virtual {v2, v4}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
-
-    :havebase
-    sget v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseW:I
-
-    if-eqz v4, :done
-
-    const/4 v4, 0x0
-
-    invoke-virtual {v2, v4}, Landroid/view/View;->setPivotX(F)V
-
-    invoke-virtual {v2, v4}, Landroid/view/View;->setPivotY(F)V
-
-    invoke-virtual {v2, v3}, Landroid/view/View;->setScaleX(F)V
-
-    invoke-virtual {v2, v3}, Landroid/view/View;->setScaleY(F)V
-
-    sget v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sWinW:I
-
-    int-to-float v4, v4
-
-    mul-float/2addr v4, v3
-
-    invoke-static {v4}, Ljava/lang/Math;->round(F)I
-
-    move-result v4
-
-    sget v5, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sWinH:I
-
-    int-to-float v5, v5
-
-    mul-float/2addr v5, v3
-
-    invoke-static {v5}, Ljava/lang/Math;->round(F)I
-
-    move-result v5
-
-    invoke-virtual {v1, v4, v5}, Landroid/view/Window;->setLayout(II)V
+    invoke-virtual {v2, v1}, Landroid/view/View;->setScaleY(F)V
 
     return-void
 
-    :reset
-    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleX(F)V
+    :apply
+    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
 
-    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleY(F)V
+    move-result v1
 
-    invoke-virtual {v2}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+    int-to-float v1, v1
 
-    move-result-object v4
+    const/high16 v3, 0x40000000
 
-    const/4 v5, -0x1
+    div-float v1, v1, v3
 
-    iput v5, v4, Landroid/view/ViewGroup$LayoutParams;->width:I
+    invoke-virtual {v2, v1}, Landroid/view/View;->setPivotX(F)V
 
-    iput v5, v4, Landroid/view/ViewGroup$LayoutParams;->height:I
+    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
 
-    invoke-virtual {v2, v4}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    move-result v1
 
-    sget v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sWinW:I
+    int-to-float v1, v1
 
-    if-eqz v4, :done
+    div-float v1, v1, v3
 
-    sget v5, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sWinH:I
+    invoke-virtual {v2, v1}, Landroid/view/View;->setPivotY(F)V
 
-    invoke-virtual {v1, v4, v5}, Landroid/view/Window;->setLayout(II)V
+    invoke-virtual {v2, v0}, Landroid/view/View;->setScaleX(F)V
+
+    invoke-virtual {v2, v0}, Landroid/view/View;->setScaleY(F)V
 
     :done
     return-void
@@ -432,14 +366,38 @@
 .end method
 
 
-# Cancel pressed: drop the preview (nothing was persisted).
+# Cancel pressed: drop the preview (nothing was persisted) and un-scale
+# the dialog's decor view so a reshown dialog starts at 1.0.
 .method public static revert()V
-    .locals 1
+    .locals 2
 
     sget v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sCommitted:F
 
     sput v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sPreview:F
 
+    sget-object v0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
+
+    if-eqz v0, :done
+
+    invoke-virtual {v0}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :done
+
+    const/high16 v1, 0x3f800000
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setScaleX(F)V
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setScaleY(F)V
+
+    :done
     return-void
 .end method
 
