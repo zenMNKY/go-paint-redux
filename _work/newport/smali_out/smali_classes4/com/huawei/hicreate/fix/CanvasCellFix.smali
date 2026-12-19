@@ -65,7 +65,7 @@
 
     mul-int/2addr v2, v1
 
-    const/4 v3, 0xa
+    const/16 v3, 0xa
 
     div-int v2, v2, v3
 
@@ -80,7 +80,7 @@
 
     mul-int/2addr v2, v1
 
-    const/4 v3, 0xa
+    const/16 v3, 0xa
 
     div-int v2, v2, v3
 
