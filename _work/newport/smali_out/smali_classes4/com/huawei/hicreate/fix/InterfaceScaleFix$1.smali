@@ -50,7 +50,11 @@
 .end method
 
 .method public onStopTrackingTouch(Landroid/widget/SeekBar;)V
-    .locals 0
+    .locals 1
+
+    iget-object v0, p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix$1;->a:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->applyLive(Landroid/content/Context;)V
 
     return-void
 .end method

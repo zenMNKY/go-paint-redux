@@ -16,6 +16,8 @@
 
 .field private static final ROW_TAG:Ljava/lang/String; = "gopaint_interface_scale_row"
 
+.field private static sDialog:Landroid/app/Dialog;
+
 
 .method public constructor <init>()V
     .locals 0
@@ -287,4 +289,82 @@
 
     :done
     return-void
+.end method
+
+
+.method public static setDialog(Landroid/app/Dialog;)V
+    .locals 0
+
+    sput-object p0, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
+
+    return-void
+.end method
+
+
+# Applies the scale right away by recreating the host activity (its views re-inflate
+# with the new density). The settings dialog is dismissed first so it does not leak.
+.method public static applyLive(Landroid/content/Context;)V
+    .locals 2
+
+    :try_start_0
+    invoke-static {p0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->getActivity(Landroid/content/Context;)Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :cont
+
+    return-void
+
+    :cont
+    sget-object v1, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
+
+    if-eqz v1, :nodialog
+
+    invoke-virtual {v1}, Landroid/app/Dialog;->dismiss()V
+
+    const/4 v1, 0x0
+
+    sput-object v1, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sDialog:Landroid/app/Dialog;
+
+    :nodialog
+    invoke-virtual {v0}, Landroid/app/Activity;->recreate()V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    return-void
+.end method
+
+
+.method private static getActivity(Landroid/content/Context;)Landroid/app/Activity;
+    .locals 1
+
+    :loop
+    if-nez p0, :null
+
+    instance-of v0, p0, Landroid/app/Activity;
+
+    if-eqz v0, :found
+
+    instance-of v0, p0, Landroid/content/ContextWrapper;
+
+    if-eqz v0, :null
+
+    check-cast p0, Landroid/content/ContextWrapper;
+
+    invoke-virtual {p0}, Landroid/content/ContextWrapper;->getBaseContext()Landroid/content/Context;
+
+    move-result-object p0
+
+    goto :loop
+
+    :found
+    return-object p0
+
+    :null
+    const/4 p0, 0x0
+
+    return-object p0
 .end method

@@ -5071,6 +5071,8 @@
     .line 104
     iput-object v0, p0, Lcom/huawei/hicreate/app/settings/PreferenceSettings;->h:Landroid/app/AlertDialog;
 
+    invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->setDialog(Landroid/app/Dialog;)V
+
     .line 105
     .line 106
     invoke-virtual {v0, v5}, Landroid/app/Dialog;->setCanceledOnTouchOutside(Z)V

@@ -44,8 +44,9 @@ All verified on a Galaxy Tab S8+:
   Huawei Files app.
 - **Interface scale** — an *Interface scale* slider at the top of Settings → Interface
   scales the UI (toolbars, buttons, sliders, windows) by adjusting the interface
-  density; the native drawing canvas is left untouched. Applied when an activity is
-  (re)created.
+  density; the native drawing canvas is left untouched. Applied live: on slider release
+  the settings dialog is dismissed and the current screen is recreated with the new
+  scale.
 - **Selection tool popup on phones** — in portrait the buttons after *fill* (copy /
   cut to layer / clear selection / reset) wrap onto a second row and the panel grows to
   fit, instead of being clipped off-screen. Merged back to a single row in landscape.
