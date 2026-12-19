@@ -50,9 +50,10 @@ All verified on a Galaxy Tab S8+:
 - **Selection tool popup on phones** — in portrait the buttons after *fill* (copy /
   cut to layer / clear selection / reset) wrap onto a second row and the panel grows to
   fit, instead of being clipped off-screen. Merged back to a single row in landscape.
-- **Fluid (wet) brush removed** — the flagship fluid tool renders wrong colours on
-  non-Huawei GPUs (compiled SPIR-V shaders, not patchable), so it is hard-disabled on
-  every device.
+- **Fluid (wet) brush** — previously hard-disabled in smali because wet colours
+  rendered wrong on non-Huawei GPUs. Re-enabled (`ProductInfo.isSupportFluid()`
+  forced on) using the upstream `v12.4.3.190-flow-v2` base, whose upgraded
+  `libvkshim.so` fixes the descriptor-set mutation that caused the wrong colours.
 
 ## How it's built
 

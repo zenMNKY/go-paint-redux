@@ -404,10 +404,16 @@
 .method public static isSupportFluid()Z
     .locals 1
 
-    # SAMSUNG PORT: force the fluid (wet) brush OFF. The native getNativeFeature(2) gate PASSES on
-    # some non-Huawei devices (e.g. OnePlus 11 / Adreno 740) and showed the fluid tool, whose wet
-    # colours render wrong off-Huawei. Hard-disable it so the tool is hidden on EVERY device.
-    const/4 v0, 0x0
+    # SAMSUNG PORT: force the fluid (wet) brush ON. This was previously
+    # hard-disabled here because wet colours rendered wrong off-Huawei.
+    # The upstream kathir262/go-paint v12.4.3.190-flow-v2 release (the donor
+    # APK CI always downloads first) upgrades libvkshim.so to fix exactly
+    # that - private descriptor set per bind instead of mutating the shared
+    # set (sticky pink / wrong colours) plus bounded LRU Vulkan handle
+    # caches - so fluid rendering on non-Huawei GPUs is fixed upstream.
+    # Force true rather than trusting getNativeFeature(2), whose result
+    # varies by GPU model.
+    const/4 v0, 0x1
 
     return v0
 .end method
