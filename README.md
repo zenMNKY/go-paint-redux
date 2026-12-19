@@ -88,16 +88,24 @@ a tag (e.g. `v1.2`) additionally publishes a GitHub Release for that tag
 with the APK attached.
 
 The one input CI cannot get from git is `base_patched.apk` (~210 MB, over
-GitHub's 100 MB limit — apktool cannot rebuild the Huawei package-`0x02`
-resources from `smali_out` alone, so the patched base is required). The
-workflow looks for it in this order:
+GitHub's 100 MB limit — zipping does not help, an APK is already compressed
+so the zip is still ~200 MB; and apktool cannot rebuild the Huawei
+package-`0x02` resources from `smali_out` alone, so the patched base is
+required). Keeping the file only in a local repo folder does not help CI
+either: GitHub runners only ever see what was pushed. The workflow
+therefore looks for a base APK in this order, and **any previously built
+`GoPaint_New.apk` works** (only its dex is replaced and it is re-signed):
 
 1. `_work/newport/base_patched.apk` in the checkout (e.g. via Git LFS);
 2. the `BASE_APK_URL` repository variable (Settings → Secrets and
    variables → Actions → Variables) — a direct https URL to the file;
-3. an asset named `base_patched.apk` on a release tagged **`base-patched`**
-   in this repo — create that release once with the file attached, and
-   every push builds from it.
+3. an `.apk` (or `.zip` containing one) asset on a release tagged
+   **`base-patched`** in this repo, or on this repo's latest release
+   (release assets allow up to 2 GB — create that release once with the
+   file attached, and every push builds from it);
+4. by default, the already-published
+   [`GoPaint_New.apk` from the `v12.4.3.190-flow-v2` release](https://github.com/kathir262/go-paint/releases/download/v12.4.3.190-flow-v2/GoPaint_New.apk),
+   so builds work on every push with no setup and no local compile.
 
 Signing in CI uses a throwaway debug keystore by default. For a stable
 signing identity across builds (so updates install over previous builds),
