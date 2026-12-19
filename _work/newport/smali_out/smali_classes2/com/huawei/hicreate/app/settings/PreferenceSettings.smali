@@ -5073,13 +5073,13 @@
 
     invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->setDialog(Landroid/app/Dialog;)V
 
-    iget-object v0, p0, Lcom/huawei/hicreate/app/settings/PreferenceSettings;->a:Lcom/huawei/hicreate/databinding/LayoutPreferenceSettingsBinding;
+    iget-object v2, p0, Lcom/huawei/hicreate/app/settings/PreferenceSettings;->a:Lcom/huawei/hicreate/databinding/LayoutPreferenceSettingsBinding;
 
-    invoke-virtual {v0}, Landroidx/databinding/ViewDataBinding;->getRoot()Landroid/view/View;
+    invoke-virtual {v2}, Landroidx/databinding/ViewDataBinding;->getRoot()Landroid/view/View;
 
-    move-result-object v0
+    move-result-object v2
 
-    invoke-static {v0}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->swapOkCancel(Landroid/view/View;)V
+    invoke-static {v2}, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->swapOkCancel(Landroid/view/View;)V
 
     .line 105
     .line 106
