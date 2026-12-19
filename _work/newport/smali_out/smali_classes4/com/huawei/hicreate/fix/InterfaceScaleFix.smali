@@ -47,7 +47,7 @@
 .method public static getScale(Landroid/content/Context;)F
     .locals 3
 
-    const/high16 v0, 0x3f59999a    # 0.85f
+    const v0, 0x3f59999a    # 0.85f (full 32-bit load; const/high16 needs low 16 bits zero)
 
     if-nez p0, :done
 
@@ -72,7 +72,7 @@
     return v0
 
     :catch_0
-    const/high16 v0, 0x3f59999a    # 0.85f
+    const v0, 0x3f59999a    # 0.85f (full 32-bit load; const/high16 needs low 16 bits zero)
 
     return v0
 .end method
