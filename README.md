@@ -74,6 +74,35 @@ No source — the app is reverse-engineered and rebuilt:
 python _work/newport/build.py        # -> _work/newport/GoPaint_New.apk
 ```
 
+`build.py` finds the Android build-tools via `ANDROID_SDK_ROOT` /
+`ANDROID_HOME` (or `ANDROID_BUILD_TOOLS`), on Windows or Linux, and signs
+with `$KEYSTORE_PATH` / `$KEYSTORE_PASSWORD` / `$KEY_ALIAS` when set
+(otherwise the usual `~/.android/debug.keystore`).
+
+### CI builds (GitHub Actions)
+
+`.github/workflows/release.yml` runs the same `build.py` on **every push**
+(and on demand via *workflow_dispatch*): it installs JDK 17 + build-tools
+35, builds, and uploads `GoPaint_New.apk` as a workflow artifact. Pushing
+a tag (e.g. `v1.2`) additionally publishes a GitHub Release for that tag
+with the APK attached.
+
+The one input CI cannot get from git is `base_patched.apk` (~210 MB, over
+GitHub's 100 MB limit — apktool cannot rebuild the Huawei package-`0x02`
+resources from `smali_out` alone, so the patched base is required). The
+workflow looks for it in this order:
+
+1. `_work/newport/base_patched.apk` in the checkout (e.g. via Git LFS);
+2. the `BASE_APK_URL` repository variable (Settings → Secrets and
+   variables → Actions → Variables) — a direct https URL to the file;
+3. an asset named `base_patched.apk` on a release tagged **`base-patched`**
+   in this repo — create that release once with the file attached, and
+   every push builds from it.
+
+Signing in CI uses a throwaway debug keystore by default. For a stable
+signing identity across builds (so updates install over previous builds),
+add the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and `KEY_ALIAS` secrets.
+
 ## Repo layout
 
 | Path | What |
@@ -90,7 +119,8 @@ These are `.gitignore`d and must be re-obtained / regenerated:
 - The original **`com.huawei.hicreate.apk`** (Huawei GoPaint 12.4.3.190).
 - **`base_patched.apk`** — regenerate from the original with the scripts in
   `_work/newport/py/` (`build_base.py` + `axml.py` / `arsc.py`), which apply the native
-  and resource byte-patches.
+  and resource byte-patches. For CI, attach it to a `base-patched` release
+  (see *CI builds* above) — it is not committed to git.
 - **jadx** — download from [skylot/jadx](https://github.com/skylot/jadx). Build tool:
   `apktool` 2.10.
 
