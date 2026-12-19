@@ -412,7 +412,7 @@
 
     move-result-object v1
 
-    if-eqz v1, :cont
+    if-nez v1, :cont
 
     return-void
 
@@ -463,6 +463,8 @@
     goto :loop
 
     :found
+    check-cast p0, Landroid/app/Activity;
+
     return-object p0
 
     :null
