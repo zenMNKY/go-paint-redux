@@ -284,7 +284,7 @@
 
     sget v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseW:I
 
-    if-eqz v4, :havebase
+    if-nez v4, :havebase
 
     invoke-virtual {v2}, Landroid/view/View;->getWidth()I
 
@@ -325,6 +325,10 @@
     invoke-virtual {v2, v4}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
     :havebase
+    sget v4, Lcom/huawei/hicreate/fix/InterfaceScaleFix;->sBaseW:I
+
+    if-eqz v4, :done
+
     const/4 v4, 0x0
 
     invoke-virtual {v2, v4}, Landroid/view/View;->setPivotX(F)V
