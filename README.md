@@ -95,16 +95,20 @@ either: GitHub runners only ever see what was pushed. The workflow
 therefore looks for a base APK in this order, and **any previously built
 `GoPaint_New.apk` works** (only its dex is replaced and it is re-signed):
 
-1. `_work/newport/base_patched.apk` in the checkout (e.g. via Git LFS);
-2. the `BASE_APK_URL` repository variable (Settings → Secrets and
+1. **always first:** the latest release of the upstream repo
+   [`kathir262/go-paint`](https://github.com/kathir262/go-paint/releases) —
+   any `.apk` asset (or `.apk` inside a `.zip`) on its newest release is
+   used directly, so a new upstream release is picked up on the next push;
+2. `_work/newport/base_patched.apk` in the checkout (e.g. via Git LFS);
+3. the `BASE_APK_URL` repository variable (Settings → Secrets and
    variables → Actions → Variables) — a direct https URL to the file;
-3. an `.apk` (or `.zip` containing one) asset on a release tagged
-   **`base-patched`** in this repo, or on this repo's latest release
-   (release assets allow up to 2 GB — create that release once with the
-   file attached, and every push builds from it);
-4. by default, the already-published
-   [`GoPaint_New.apk` from the `v12.4.3.190-flow-v2` release](https://github.com/kathir262/go-paint/releases/download/v12.4.3.190-flow-v2/GoPaint_New.apk),
-   so builds work on every push with no setup and no local compile.
+4. an `.apk` asset on a release tagged **`base-patched`** in this repo, or
+   on this repo's latest release (release assets allow up to 2 GB);
+5. fallback: the already-published
+   [`GoPaint_New.apk` from upstream's `v12.4.3.190-flow-v2` release](https://github.com/kathir262/go-paint/releases/download/v12.4.3.190-flow-v2/GoPaint_New.apk).
+
+So builds work on every push with no setup and no local compile, and the
+base always comes from upstream unless that lookup fails.
 
 Signing in CI uses a throwaway debug keystore by default. For a stable
 signing identity across builds (so updates install over previous builds),

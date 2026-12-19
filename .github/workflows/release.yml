@@ -8,14 +8,19 @@
 # base_patched.apk (~210 MB) cannot live in git (100 MB limit, .gitignore'd,
 # and zipping does not help — an APK is already compressed, a zip of it is
 # still ~200 MB), so this workflow looks for a base APK in, in order:
-#   1. _work/newport/base_patched.apk in the checkout (e.g. if added via LFS)
-#   2. the BASE_APK_URL repository variable (Settings > Secrets and
+#   1. ALWAYS FIRST: the latest release of the upstream repo
+#      kathir262/go-paint (UPSTREAM_REPO below) - any .apk asset (or .apk
+#      inside a .zip) on its newest release is used directly, so a new
+#      upstream release is picked up on the very next push.
+#   2. _work/newport/base_patched.apk in the checkout (e.g. if added via LFS)
+#   3. the BASE_APK_URL repository variable (Settings > Secrets and
 #      variables > Actions > Variables) — a direct https URL to the file
-#   3. an .apk (or .zip containing one) asset on this repo's "base-patched"
-#      release, or on this repo's latest release
-#   4. DEFAULT_BASE_APK_URL below: the GoPaint_New.apk already published on
-#      the kathir262/go-paint GitHub release v12.4.3.190-flow-v2.
-# Any earlier final build works as the base in cases 2–4: build.py copies
+#   4. an .apk asset on this repo's "base-patched" release, or on this
+#      repo's latest release
+#   5. DEFAULT_BASE_APK_URL below: the GoPaint_New.apk already published on
+#      the upstream v12.4.3.190-flow-v2 release (fallback if the upstream
+#      latest-release lookup itself fails).
+# Any earlier final build works as the base in cases 1 and 3-5: build.py copies
 # everything except classes*.dex (which it rebuilds from smali_out) and the
 # META-INF signature (which it strips and re-signs), so the dex/signature
 # already inside that APK are simply discarded. Release assets allow 2 GB,
@@ -75,7 +80,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_APK_URL: ${{ vars.BASE_APK_URL }}
-          # Previously built GoPaint_New.apk, published on GitHub releases.
+          # Upstream repo: its latest release is ALWAYS checked first.
+          UPSTREAM_REPO: kathir262/go-paint
+          # Fallback only: previously built GoPaint_New.apk on that
+          # upstream repo's v12.4.3.190-flow-v2 release.
           DEFAULT_BASE_APK_URL: https://github.com/kathir262/go-paint/releases/download/v12.4.3.190-flow-v2/GoPaint_New.apk
         run: |
           set -euo pipefail
@@ -96,7 +104,12 @@ jobs:
             done
             return 1
           }
-          if [ -f "$BASE_APK" ]; then
+          if SRC=$(gh release download --repo "$UPSTREAM_REPO" \
+                     --dir "$RUNNER_TEMP/upstream" 2>/dev/null \
+                     && pick_apk "$RUNNER_TEMP/upstream") && [ -n "$SRC" ]; then
+            echo "Using $SRC from the latest release of upstream $UPSTREAM_REPO as the base."
+            cp "$SRC" "$BASE_APK"
+          elif [ -f "$BASE_APK" ]; then
             echo "Using base_patched.apk from the checkout."
           elif [ -n "${BASE_APK_URL:-}" ]; then
             echo "Downloading base APK from BASE_APK_URL…"
@@ -113,8 +126,9 @@ jobs:
             echo "Using the previously built GoPaint_New.apk from:"
             echo "  $DEFAULT_BASE_APK_URL"
           else
-            echo "::error::No base APK found (checkout, BASE_APK_URL, this repo's"
-            echo "releases, or the default published GoPaint_New.apk URL all failed)."
+            echo "::error::No base APK found (upstream $UPSTREAM_REPO latest release,"
+            echo "checkout, BASE_APK_URL, this repo's releases, and the default"
+            echo "published GoPaint_New.apk URL all failed)."
             echo "Override with the BASE_APK_URL repository variable, or commit"
             echo "_work/newport/base_patched.apk via Git LFS."
             exit 1
