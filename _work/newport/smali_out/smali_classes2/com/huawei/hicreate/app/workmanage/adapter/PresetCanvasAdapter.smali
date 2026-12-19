@@ -1485,8 +1485,6 @@
     .line 13
     move-result-object p1
 
-    invoke-static {p1}, Lcom/huawei/hicreate/fix/CanvasCellFix;->shrinkCell(Lcom/huawei/hicreate/databinding/LayoutCanvasItemBinding;)V
-
     .line 14
     iget p2, p0, Lcom/huawei/hicreate/app/workmanage/adapter/PresetCanvasAdapter;->m:I
 
